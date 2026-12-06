@@ -1,288 +1,255 @@
-ได้เลยครับ! นี่คือ CONTRIBUTING.md ฉบับปรับปรุงเต็มรูปแบบ — ครอบคลุม • มาตรฐาน • ปลอดภัย • ใช้งานง่าย 📝✅🚀
- 
- 
- 
-🤝 CONTRIBUTING.md — ZyntroMedia / Agent Hub
- 
-markdown
-  
-# Contributing to Agent Hub
+Contributing to Agent Hub
 
-ขอบคุณที่สนใจช่วยพัฒนา **Agent Hub**! 🎯🎉  
-ศูนย์รวม AI Agents, Skills และ Tools — เป้าหมายคือให้ทุกคนเพิ่ม/แก้ไขได้ง่าย รวดเร็ว และปลอดภัย
+Thank you for contributing to Agent Hub.
 
----
+This document defines the contribution workflow, coding standards, testing requirements, security expectations, and review process for this repository.
 
-## 📋 สารบัญ
-- [🚀 เริ่มต้นอย่างรวดเร็ว](#-เริ่มต้นอย่างรวดเร็ว)
-- [📂 โครงสร้างโปรเจกต์](#-โครงสร้างโปรเจกต์)
-- [🧠 วิธีเพิ่ม Agent / Skill ใหม่](#-วิธีเพิ่ม-agent--skill-ใหม่)
-- [✅ มาตรฐานการเขียนโค้ด](#-มาตรฐานการเขียนโค้ด)
-- [🔐 ความปลอดภัย](#-ความปลอดภัย)
-- [📥 ขั้นตอนส่ง Pull Request](#-ขั้นตอนส่ง-pull-request)
-- [🐛 รายงานปัญหา](#-รายงานปัญหา)
+1. Project Principles
 
----
+All contributions MUST follow these principles:
 
-## 🚀 เริ่มต้นอย่างรวดเร็ว
+- Preserve existing working architecture and public interfaces unless a change is explicitly approved.
+- Prefer small, focused, reviewable changes.
+- Validate assumptions against the existing source code.
+- Do not introduce unnecessary dependencies.
+- Do not commit secrets, credentials, tokens, or private configuration.
+- Include tests and documentation for behavior changes.
+- Never report tests as passing unless they have actually been executed.
 
-### 1. Fork & Clone
-```bash
+2. Development Environment
+
+Check the repository's "package.json", lockfiles, Docker configuration, and existing CI workflows before installing dependencies.
+
+Expected tools may include:
+
+- Node.js: follow the repository's declared engine range.
+- pnpm: follow the declared package manager when its lockfile is available.
+- Python: follow the version declared by the backend configuration.
+- Docker and Docker Compose: for containerized development.
+- Git: for source control.
+
+Do not generate or commit a second package lockfile without an approved migration plan.
+
+Setup
+
 git clone https://github.com/zyntromedia/agent-hub.git
 cd agent-hub
- 
- 
-2. ติดตั้ง
- 
-bash
-  
-npm install
-cp .env.example .env
- 
- 
-3. กำหนดค่า
- 
-แก้ไข  .env  — ใส่คีย์ของคุณ:
- 
-env
-  
-PORT=3000
-OPENROUTER_API_KEY=sk-or-v1-xxxxxxxxxxxxxxxx
- 
- 
-⚠️ ห้าม commit ไฟล์  .env  เด็ดขาด — มี  .gitignore  ป้องกันไว้แล้ว ✅
- 
-4. รันระบบ
- 
-bash
-  
-npm run dev
-# Server ที่: http://localhost:3000
- 
- 
- 
- 
-📂 โครงสร้างโปรเจกต์
- 
-plaintext
-  
-agent-hub/
-├── src/
-│   ├── agents/          # 🧠 คำนิยาม Agent — เพิ่มตรงนี้
-│   ├── skills/          # 🛠️ ทักษะ/โมดูลนำกลับมาใช้ซ้ำ
-│   ├── routes/          # 📡 API Endpoints
-│   ├── lib/             # 🔧 Client, Utils, Helpers
-│   └── index.ts         # 🚀 จุดเริ่มต้นระบบ
-├── .github/workflows/   # ⚙️ CI/CD — ตรวจสอบอัตโนมัติ
-├── .env.example         # 📋 แม่แบบตัวแปรสภาพแวดล้อม
-├── .dockerignore
-├── Dockerfile
-└── package.json
- 
- 
- 
- 
-🧠 วิธีเพิ่ม Agent ใหม่ — ภายใน 5 นาที
- 
-ขั้นตอนที่ 1: สร้างไฟล์
- 
-สร้าง  src/agents/ชื่อ-agent.ts :
- 
-typescript
-  
-export const yourAgent = {
-  name: "your-agent",
-  description: "อธิบายว่า Agent นี้ทำอะไร",
-  model: "openai/gpt-4o-mini", // เลือกโมเดลจาก OpenRouter
-  systemPrompt: `บทบาทของคุณคือ...`,
-  run: async (input: string) => {
-    // ตรรกะการทำงาน
-    return { response: `ได้รับ: ${input}` };
-  },
-};
- 
- 
-ขั้นตอนที่ 2: ลงทะเบียน
- 
-แก้ไข  src/agents/index.ts :
- 
-typescript
-  
-export * from "./your-agent.js";
- 
- 
-ขั้นตอนที่ 3: ทดสอบ
- 
-bash
-  
-curl -X POST http://localhost:3000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"agent":"your-agent","message":"สวัสดี"}'
- 
- 
-✅ ถ้าตอบกลับมา = พร้อมส่งแล้ว!
- 
- 
- 
-✅ มาตรฐานการเขียนโค้ด
- 
-ข้อกำหนด คำสั่งตรวจสอบ 
-ภาษา TypeScript + ESM ( "type": "module" ) 
-รูปแบบโค้ด  npm run format  
-ตรวจสอบข้อผิดพลาด  npm run lint  — ต้องผ่านก่อนส่ง PR 
-ทดสอบ  npm test  (ถ้ามี) 
-คอมมิต Conventional Commits —  feat: ,  fix: ,  docs: ,  chore:  
-Docker  docker build -t agent-hub .  ต้องผ่าน ✅ 
- 
-รูปแบบข้อความคอมมิต
- 
-plaintext
-  
-feat: เพิ่ม Agent สรุปเนื้อหาอัตโนมัติ
-fix: แก้ไขข้อผิดพลาดเมื่อ API คืนค่าว่าง
-docs: อัปเดตคู่มือการติดตั้ง
-chore: อัปเดต js-yaml เป็น 4.3.2
- 
- 
- 
- 
-📥 ขั้นตอนส่ง Pull Request
- 
-1️⃣ สร้างสาขาใหม่
- 
-bash
-  
-git checkout -b feat/add-your-agent
- 
- 
-2️⃣ ตรวจสอบก่อนส่ง
- 
-bash
-  
-npm run lint
-npm run format
-# แก้ไขจนกว่าจะไม่มีข้อความแจ้งเตือน
- 
- 
-3️⃣ คอมมิต & ส่ง
- 
-bash
-  
-git add .
-git commit -m "feat: add your-agent — สรุปสั้นๆ"
-git push -u origin feat/add-your-agent
- 
- 
-4️⃣ เปิด PR บน GitHub
- 
-- อธิบาย: ทำอะไร + ตัวอย่างใช้งาน
-- ตรวจสอบ: CI ทั้งหมดต้องเขียว ✅
-- รอ: ผู้ดูแลตรวจสอบ & อนุมัติ
- 
- 
- 
-🔐 ความปลอดภัย
- 
-- ❌ ห้าม commit ไฟล์  .env  หรือคีย์ส่วนตัว
-- ❌ ห้าม เขียนคีย์/โทเคนลงในโค้ดโดยตรง
-- ✅ ใช้  ${{ secrets.NAME }}  สำหรับ GitHub Actions
-- ✅ ใช้  .env  ในเครื่อง +  .env.example  เฉพาะรูปแบบ
-- 📧 พบช่องโหว่แจ้ง: security@zyntro.media — ไม่เปิดเป็น Issue สาธารณะ
- 
- 
- 
-🐛 รายงานปัญหา
- 
-เปิด Issue แล้วระบุ:
- 
-- หัวข้อ: ปัญหาที่พบแบบสั้นๆ
-- ขั้นตอนเกิด: วิธีทำให้เกิดข้อผิดพลาด
-- ผลลัพธ์ที่ได้: ข้อความแจ้งเตือน/ภาพหน้าจอ
-- สภาพแวดล้อม: เวอร์ชัน Node, ระบบปฏิบัติการ
- 
- 
- 
-💬 มีคำถาม?
- 
-- สนทนา: GitHub Discussions
-- แจ้งปัญหา: Issues
-- ติดต่อทีม: hello@zyntro.media
- 
- 
- 
-ขอบคุณที่ช่วยทำให้ Agent Hub เติบโตและดีขึ้นทุกวันนะครับ 🙌🚀
- 
-plaintext
-  
+
+git switch -c feat/your-change
+
+Install dependencies using the package manager and lockfile verified in the repository.
+
+For example, use "pnpm install --frozen-lockfile" only when a valid "pnpm-lock.yaml" is present.
+
+3. Branch Naming
+
+Use descriptive branch prefixes:
+
+Prefix| Purpose
+"feat/"| New functionality
+"fix/"| Bug fixes
+"docs/"| Documentation
+"test/"| Test improvements
+"refactor/"| Internal restructuring
+"security/"| Security improvements
+"ci/"| CI/CD changes
+"chore/"| Maintenance
+
+Examples:
+
+feat/agent-task-evaluation
+fix/plugin-registry-validation
+docs/api-usage-guide
+security/secret-handling
+ci/workflow-hardening
+
+4. Coding Standards
+
+TypeScript and JavaScript
+
+- Follow the existing project conventions.
+- Prefer explicit types and avoid introducing "any".
+- Validate external inputs at system boundaries.
+- Handle asynchronous operations and errors explicitly.
+- Avoid exposing internal errors or secrets to API responses.
+- Keep modules focused and maintainable.
+
+Python
+
+- Follow existing Python formatting and typing conventions.
+- Add type hints to public interfaces.
+- Validate configuration and external input.
+- Use structured exceptions and logging.
+- Keep business logic separate from API transport logic.
+
+Configuration
+
+- Validate YAML, JSON, environment variables, and schema changes.
+- Keep configuration examples free of real credentials.
+- Document new environment variables.
+- Preserve backward compatibility where practical.
+
+5. Architecture and Integration
+
+Before changing an existing component:
+
+1. Inspect its callers and dependencies.
+2. Identify public interfaces and data contracts.
+3. Check related tests and workflows.
+4. Document compatibility implications.
+5. Avoid replacing working components without evidence.
+
+For agent, skill, plugin, and orchestration changes:
+
+- Define input and output contracts.
+- Validate permissions and execution boundaries.
+- Set appropriate timeouts and resource limits.
+- Record relevant execution events.
+- Handle retries and failures predictably.
+- Treat external agent output as untrusted input.
+
+6. Testing Requirements
+
+Choose tests that match the changed component.
+
+Change| Expected validation
+TypeScript| Type checking and relevant unit tests
+Frontend| Lint, type checking, build, relevant UI tests
+Python| pytest and static checks where configured
+API| Request validation, authorization, error handling
+Agent runtime| State transitions, timeout, retry, recovery
+Plugin registry| Registration, permissions, schema validation
+Docker| Image build and configuration validation
+GitHub Actions| YAML syntax and workflow configuration
+Documentation| Links, commands, and examples reviewed
+
+Run only scripts that actually exist in "package.json" or the relevant project configuration.
+
+Example commands, when supported by the repository:
+
+pnpm lint
+pnpm typecheck
+pnpm test:unit
+pnpm build
+
+For Python projects:
+
+python -m pytest
+
+Do not mark a validation as passed if it was not executed.
+
+7. Security Requirements
+
+Contributors MUST:
+
+- Never commit ".env" files containing credentials.
+- Use environment variables or approved secret managers.
+- Apply least-privilege permissions.
+- Validate and sanitize untrusted input.
+- Avoid logging tokens, passwords, or sensitive payloads.
+- Add authentication and authorization checks where required.
+- Pin GitHub Actions to reviewed immutable commit SHAs where practical.
+- Review dependency changes for known vulnerabilities.
+- Avoid unsafe execution of untrusted code or agent output.
+
+If a secret is exposed, report it privately and rotate or revoke the credential immediately. Removing a file from the latest commit does not remove it from Git history.
+
+See "SECURITY.md" for the vulnerability reporting and security response policy.
+
+8. Documentation Requirements
+
+Update documentation when changing:
+
+- Public APIs or request/response contracts.
+- Environment variables.
+- Installation or deployment procedures.
+- Agent, skill, or plugin interfaces.
+- Configuration schemas.
+- Security controls.
+- Operational behavior.
+
+Prefer concise examples that can be reproduced. Clearly label proposed interfaces that have not been verified against an external provider specification.
+
+9. Commit Messages
+
+Use conventional commit-style messages:
+
+feat(agent): add task evaluation
+fix(api): validate request payload
+docs(runtime): explain retry policy
+test(plugin): cover registry permissions
+security(config): prevent secret exposure
+ci(github): harden workflow permissions
+
+Keep each commit focused on one logical change.
+
+10. Pull Request Process
+
+Before opening a Pull Request:
+
+- [ ] Confirm the target branch.
+- [ ] Review the complete diff.
+- [ ] Remove unrelated changes.
+- [ ] Add or update tests.
+- [ ] Update documentation.
+- [ ] Check for secrets and sensitive data.
+- [ ] Run relevant validations.
+- [ ] Record any checks that could not be executed.
+
+A Pull Request description should include:
+
+1. Summary
+2. Motivation
+3. Implementation details
+4. Files or components changed
+5. Test commands and actual results
+6. Security and compatibility impact
+7. Known limitations
+
+Pull Requests may require maintainer review and CI checks before merging.
+
+11. Review and Merge
+
+Reviewers should evaluate:
+
+- Correctness and maintainability.
+- Architecture compatibility.
+- Security and authorization.
+- Test coverage and reproducibility.
+- Documentation completeness.
+- Dependency and operational impact.
+
+Do not merge changes with unresolved critical security issues or unverified claims of successful testing.
+
+12. Contribution Scope
+
+Contributions may include:
+
+- Bug fixes and performance improvements.
+- Agent orchestration and runtime features.
+- API and integration improvements.
+- Skills and plugin enhancements.
+- Testing and evaluation infrastructure.
+- Documentation and developer tooling.
+- CI/CD and security improvements.
+
+Large architectural changes should be discussed with maintainers before implementation.
+
+13. License and Contributor Agreement
+
+By submitting a contribution, you agree that it will be distributed under the repository's applicable license.
+
+If a Contributor License Agreement or additional contribution policy is introduced, follow the repository's published requirements.
+
+14. Maintainer Policy
+
+Maintainers may request revisions, additional tests, security review, or documentation changes.
+
+This guide should be updated when the repository's actual development workflow changes.
 
 ---
 
-## 🚀 คำสั่งอัปเดตไฟล์
-```bash
-# บันทึกไฟล์
-cat > CONTRIBUTING.md << 'EOF'
-<เนื้อหาด้านบน>
-EOF
-
-# ตรวจสอบ
-ls -la CONTRIBUTING.md
-
-# คอมมิต
-git add CONTRIBUTING.md
-git commit -m "docs: completely rewrite CONTRIBUTING.md — structured, bilingual, security-first
-
-- Clear 5-minute quick-start guide ✅
-- Project structure overview ✅
-- Step-by-step agent creation template ✅
-- Coding standards & commit message examples ✅
-- Security policy — no secrets committed ✅
-- Full PR workflow explained ✅
-- Bug report template ✅
-- Contact links updated ✅"
-
-git push origin main
- 
- 
- 
- 
-✅ ปรับปรุงที่เพิ่มขึ้นจากฉบับเดิม
- 
-ก่อน หลัง 
-เนื้อหากระจาย ไม่มีโครงสร้าง มีสารบัญ + แยกส่วนชัดเจน ✅ 
-ไม่มีตัวอย่างโค้ดเต็มรูปแบบ มีเทมเพลต Agent พร้อมคัดลอกใช้ ✅ 
-ไม่เน้นความปลอดภัย แยกส่วน Security ชัดเจน + ห้ามรั่วคีย์ ✅ 
-ไม่มีรูปแบบคอมมิต ตัวอย่าง Conventional Commits ครบถ้วน ✅ 
-ภาษาผสมไม่สม่ำเสมอ จัดระเบียบ สอดคล้องกันทั้งเอกสาร ✅ 
-ไม่มีขั้นตอนทดสอบ คำสั่ง curl ตรวจสอบระบบทำงานจริง ✅ 
- 
-พร้อมใช้งานเลยครับ! ต้องการปรับเพิ่มส่วนไหนไหมครับ 🎯✅🚀4.  CI ต้องเขียว: build + lint
-5.  รอ Review จาก Maintainer
-
-## รายงาน Bug
-เปิด Issue แล้วใส่:
-- ขั้นตอนการ reproduce
-- Log error
-- เวอร์ชัน Node, OS
-
-## Security
-ห้าม commit `.env` หรือ `OPENROUTER_API_KEY` เด็ดขาด
-เจอช่องโหว่แจ้งที่ security@zyntro.media
-
----
-
-มีคำถาม? มาคุยกันใน Discussions ได้เลย
-ขอบคุณที่ช่วยทำให้ agent-hub เก่งขึ้นนะครับ 🙌
-
-### **ไฟล์ที่ควรมีคู่กัน**
-1.  **`.env.example`**
-    ```env
-    PORT=3000
-    OPENROUTER_API_KEY=sk-or-v1-your-key-here
-2.  *`.dockerignore`*
-    node_modules
-    .git
-    .env
-เอาไปวางแล้ว PR แรกของ contributor จะง่ายขึ้นเยอะเลย
-
-- 🤝 **[Code of Conduct](./CODE_OF_CONDUCT.md)** — มาตรฐานชุมชนของเรา
-- 🎯 **[Good First Issues](./docs/GOOD_FIRST_ISSUES.md)** — เริ่มต้นมีส่วนร่วมได้ง่ายๆ
+Document: "CONTRIBUTING.md"
+Project: Agent Hub
+Status: Proposed contribution policy
+Last reviewed: 2026-12-07
