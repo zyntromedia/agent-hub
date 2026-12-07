@@ -152,3 +152,71 @@ reporter: process.env.CI
     ]
 
 });
+
+typescript
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+// Helper function ช่วยกรองเส้นทางไฟล์ตามหมวดหมู่โฟลเดอร์ [2]
+const filterCategory = (sourcePath: string, targetDir: string) => {
+  return (
+    sourcePath.includes(targetDir) &&
+    !sourcePath.includes('.spec.') &&
+    !sourcePath.includes('.test.')
+  );
+};
+
+export default defineConfig({
+  reporter: [
+    [
+      'monocart-reporter',
+      {
+        name: 'Enterprise Fullstack Code Coverage Report',
+        outputFile: './monocart-report/index.html',
+
+        coverage: {
+          // 1. entryFilter: ดักจับเฉพาะ Entries ที่มาจากโฟลเดอร์ซอร์สโค้ด [2, 4]
+          entryFilter: (entry) => entry.url.includes('/src/'),
+
+          // 2. sourceFilter หลัก: รวมไฟล์ใน src/ โดยไม่คิดรวมไฟล์ทดสอบ [2, 4]
+          sourceFilter: (sourcePath) =>
+            sourcePath.includes('src/') &&
+            !sourcePath.includes('.spec.') &&
+            !sourcePath.includes('.test.'),
+
+          // 3. แยกสร้างรายงานย่อย (Sub-reports) ออกเป็น 2 หมวดหมู่ [2]
+          reports: [
+            ['v8'],
+            ['console-summary'],
+            [
+              'html',
+              {
+                subdir: 'frontend-components-coverage',
+                // กรองคำนวณเฉพาะไฟล์ใน src/components/ [2]
+                sourceFilter: (path: string) => filterCategory(path, 'src/components/'),
+              },
+            ],
+            [
+              'html',
+              {
+                subdir: 'websocket-services-coverage',
+                // กรองคำนวณเฉพาะไฟล์ใน src/services/websocket/ หรือ src/ws/ [2]
+                sourceFilter: (path: string) => filterCategory(path, 'src/services/websocket/'),
+              },
+            ],
+          ],
+
+          // กำหนดระดับเกณฑ์สีเปอร์เซ็นต์ (Watermarks) ย่อย [4, 5]
+          watermarks: {
+            lines: [6, 7],
+            functions: [6, 7],
+            branches: [6, 7],
+            statements: [6, 7],
+          },
+          outputDir: './coverage-results',
+        },
+      },
+    ],
+  ],
+});
+
