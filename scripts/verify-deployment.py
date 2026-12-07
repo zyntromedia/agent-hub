@@ -50,3 +50,8 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+RUN:
+DEPLOYMENT_URL=https://your-domain.vercel.app \
+python scripts/verify-deployment.py
