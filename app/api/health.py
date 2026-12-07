@@ -29,3 +29,8 @@ async def readiness():
             timezone.utc
         ).isoformat()
     }
+
+Register in your FastAPI application:
+from app.api.health import router as health_router
+
+app.include_router(health_router)
