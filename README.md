@@ -171,6 +171,15 @@ git clone https://github.com/your-org/playwright-enterprise-template.git
 cd playwright-enterprise-template
 npm install
 npx playwright install --with-deps
+Install the Vercel CLI:
+Terminal
+npm i -g vercel
+Link your Vercel project with your local directory:
+
+vercel link
+Pull environment variables locally for use with application development:
+
+vercel env pull
 ```
 
 ### 2. Environment setup
