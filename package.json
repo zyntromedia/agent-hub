@@ -34,7 +34,9 @@
     "db:reset": "prisma migrate reset --force && pnpm run db:seed",
     "ci:merge": "playwright merge-reports --reporter=html ./blob-reports",
     "ci:gallery": "node scripts/build-visual-gallery.mjs",
-    "ci:triage": "node scripts/ai-triage.mjs"
+    "ci:triage": "node scripts/ai-triage.mjs",
+    "test": "playwright test -c playwright.local.ts",
+    "test:ci": "playwright test -c playwright.ci.ts"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.39",
