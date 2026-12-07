@@ -1,0 +1,78 @@
+yaml
+name: Mobile Regression
+
+on:
+  workflow_dispatch:
+
+jobs:
+
+  mobile-tests:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        project:
+          - android-chrome
+          - android-edge
+          - android-firefox
+          - iphone-safari
+          - ipad-safari
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps
+
+      - run: |
+          TEST_ENV=ci \
+          npx playwright test \
+          --project=${{ matrix.project }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blob-report-${{ matrix.project }}
+          path: blob-report
+
+  merge-reports:
+
+    if: always()
+
+    needs:
+      - mobile-tests
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+
+      - run: |
+          npx playwright merge-reports \
+          --reporter html \
+          all-blob-reports
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-playwright-report
+          path: playwright-report
