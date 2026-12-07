@@ -60,3 +60,11 @@ jobs:
           name: traces-${{ matrix.project }}
           path: test-results/
           retention-days: 14
+
+          name: Upload HTML Report
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+          name: html-report-${{ matrix.project }}
+    path: playwright-report
+
