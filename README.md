@@ -217,6 +217,22 @@ npx playwright test --ui
 แตกไฟล์แล้วรัน
 bash
 npx playwright show-trace trace.zip
+คำสั่งที่ใช้บ่อยในการวิเคราะห์ปัญหา
+เปิด Trace Viewer
+bash
+npx playwright show-trace trace.zip
+
+เปิด HTML Report
+bash
+npx playwright show-report
+
+รันเฉพาะเทสต์ที่ล้มเหลวล่าสุด
+bash
+npx playwright test --last-failed
+
+รันแบบ Debug
+bash
+npx playwright test --debug
 
 ### 4. เปิด report
 
