@@ -35,3 +35,18 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Validate Vercel.  configuration
+  run: python scripts/validate-vercel-config.py
+
+      - name: Run typecheck
+  run: npm run typecheck
+
+- name: Run unit tests
+  run: npm run test:unit
+
+- name: Build frontend
+  run: npm run build
+
+- name: Verify build output
+  run: test -f dist/index.html
