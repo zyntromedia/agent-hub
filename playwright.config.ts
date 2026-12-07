@@ -2,6 +2,88 @@ ts
 import { defineConfig } from '@playwright/test'; 
 
 const isCI = !!process.env.CI; 
+const env = process.env.TEST_ENV || 'local';
+
+const settings = {
+  local: {
+    trace: 'retain-on-failure',
+    video: 'retain-on-failure',
+    screenshot: 'on',
+    retries: 0,
+  },
+
+  ci: {
+    trace: 'on-first-retry',
+    video: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    retries: 2,
+  },
+
+  nightly: {
+    trace: 'on',
+    video: 'on',
+    screenshot: 'on',
+    retries: 1,
+  },
+}[env];
+
+export default defineConfig({
+  testDir: './tests',
+
+  timeout: 60_000,
+
+  retries: settings.retries,
+
+  workers: isCI ? 4 : undefined,
+
+  reporter: [
+    ['html'],
+    ['list'],
+  ],
+
+  use: {
+    baseURL: process.env.BASE_URL,
+
+    trace: settings.trace,
+    video: settings.video,
+    screenshot: settings.screenshot,
+
+    actionTimeout: 15000,
+    navigationTimeout: 30000,
+  },
+
+  projects: [
+    {
+      name: 'chrome',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+    },
+
+    {
+      name: 'edge',
+      use: {
+        ...devices['Desktop Edge'],
+        channel: 'msedge',
+      },
+    },
+
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+      },
+    },
+
+    {
+      name: 'safari',
+      use: {
+        ...devices['Desktop Safari'],
+      },
+    },
+  ],
+});
+
 
 export default defineConfig({
   testDir: './tests', 
