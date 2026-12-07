@@ -1,12 +1,14 @@
-
-trace: 'on'
-video: 'on'
-screenshot: 'on'
+ts
 projects: [
-  chrome,
-  edge,
-  firefox,
-  safari,
-  mobile-chrome,
-  mobile-safari,
+  chrome-desktop,
+  edge-desktop,
+  firefox-desktop,
+  webkit-desktop,
+
+  android-chrome,
+  android-edge,
+  android-firefox,
+
+  iphone-safari,
+  ipad-safari,
 ]
