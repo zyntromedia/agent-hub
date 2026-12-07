@@ -205,6 +205,18 @@ npx playwright test --project=chromium
 # รันแบบ UI mode
 npx playwright test --ui
 ```
+🔍 ขั้นตอน Debug
+1. ดูว่าเทสต์ไหนล้มเหลว
+ตรวจสอบจาก CI Log
+2. ดาวน์โหลด Artifact
+ไปที่หน้า CI Run
+ดาวน์โหลดไฟล์:
+• playwright-traces.zip
+• playwright-report.zip
+3. เปิด Trace
+แตกไฟล์แล้วรัน
+bash
+npx playwright show-trace trace.zip
 
 ### 4. เปิด report
 
