@@ -140,4 +140,15 @@ export default defineConfig({
       ? 'on-first-retry'
       : 'retain-on-failure',
   },
+reporter: process.env.CI
+  ? [
+      ['blob'],
+      ['json', { outputFile: 'test-results/results.json' }],
+      ['html']
+    ]
+  : [
+      ['html'],
+      ['list']
+    ]
+
 });
