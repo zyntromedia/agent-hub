@@ -23,32 +23,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Reads version from "packageManager" field in package.json (pnpm@7.5.1)
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-          # defaults to pnpm-lock.yaml — no cache-dependency-path needed
+          cache: npm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
       - name: Lint
-        run: pnpm lint
+        run: npm run lint
 
       - name: Type check
-        run: pnpm typecheck
+        run: npm run typecheck
         # If you remove the "typecheck" script, use instead:
         # run: npx tsc --noEmit
 
       - name: Test (vitest + coverage)
-        run: pnpm test -- --coverage
+        run: npm run test:ci
         env:
           CI: true
 
@@ -62,7 +55,7 @@ jobs:
           retention-days: 14
 
       - name: Build (webpack, production)
-        run: pnpm build
+        run: npm run build
         env:
           NODE_ENV: production
           # Placeholders so build-time env reads don't fail in CI.
