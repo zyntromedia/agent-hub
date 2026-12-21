@@ -1,0 +1,20 @@
+
+# ==========================================
+# ZyntroMedia Agent Hub
+# Python Runtime Dependencies
+# ==========================================
+
+# HTTP Client / Obsidian API
+requests>=2.32,<3.0
+
+# File System Monitoring
+watchdog>=6.0,<7.0
+
+# Git Integration
+GitPython>=3.1.44,<4.0
+
+# Audio Processing
+pydub>=0.25.1,<1.0
+
+# Google Cloud Source Repositories
+google-cloud-sourcerepo>=2.0,<3.0
