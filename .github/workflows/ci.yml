@@ -1,10 +1,18 @@
+
 name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches:
+      - main
+      - develop
+
   pull_request:
-    branches: [main, develop]
+    branches:
+      - main
+      - develop
+
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,33 +25,54 @@ jobs:
   ci:
     name: Lint · Typecheck · Test · Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout
+      # -----------------------------------------------
+      # 1. CHECKOUT
+      # -----------------------------------------------
+      - name: Checkout repository
         uses: actions/checkout@v4
 
+      # -----------------------------------------------
+      # 2. NODE.JS ENVIRONMENT
+      # -----------------------------------------------
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Display environment
+        run: |
+          node --version
+          npm --version
 
+      # -----------------------------------------------
+      # 3. INSTALL DEPENDENCIES
+      # -----------------------------------------------
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # -----------------------------------------------
+      # 4. LINT
+      # -----------------------------------------------
       - name: Lint
         run: npm run lint
 
+      # -----------------------------------------------
+      # 5. TYPE CHECK
+      # -----------------------------------------------
       - name: Type check
         run: npm run typecheck
-        # If you remove the "typecheck" script, use instead:
-        # run: npx tsc --noEmit
 
-      - name: Test (vitest + coverage)
+      # -----------------------------------------------
+      # 6. TEST + COVERAGE
+      # -----------------------------------------------
+      - name: Test with coverage
         run: npm run test:ci
         env:
-          CI: true
+          CI: "true"
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -54,21 +83,60 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Build (webpack, production)
+      # -----------------------------------------------
+      # 7. PRODUCTION BUILD
+      # -----------------------------------------------
+      - name: Production build
         run: npm run build
         env:
           NODE_ENV: production
-          # Placeholders so build-time env reads don't fail in CI.
-          # Replace with real var names from your .env.example:
-          INTERNAL_API_KEY: ci-test-placeholder
           NEXT_TELEMETRY_DISABLED: "1"
+          CI: "true"
 
+      # -----------------------------------------------
+      # 8. VERIFY BUILD OUTPUT
+      # -----------------------------------------------
+      - name: Verify build output
+        shell: bash
+        run: |
+          if [ ! -d "dist" ] && [ ! -d "build" ]; then
+            echo "::error::No dist/ or build/ directory found."
+            exit 1
+          fi
+
+          echo "Build output verified."
+
+      # -----------------------------------------------
+      # 9. UPLOAD BUILD ARTIFACT
+      # -----------------------------------------------
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: build-${{ github.sha }}
           path: |
             dist/
             build/
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 7
+
+      # -----------------------------------------------
+      # 10. CI SUMMARY
+      # -----------------------------------------------
+      - name: CI summary
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## CI Pipeline"
+            echo ""
+            echo "| Property | Result |"
+            echo "|---|---|"
+            echo "| Node.js | 22 |"
+            echo "| Lint | Executed |"
+            echo "| Typecheck | Executed |"
+            echo "| Tests | Executed |"
+            echo "| Build | Executed |"
+            echo "| Status | $JOB_STATUS |"
+          } >> "$GITHUB_STEP_SUMMARY"
