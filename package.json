@@ -98,7 +98,7 @@
     "hls.js": "^1.6.13",
     "html2canvas": "^1.4.1",
     "input-otp": "^1.4.2",
-    "jspdf": "^2.5.2",
+    "jspdf": "^4.2.1",
     "leaflet": "^1.9.4",
     "lodash": "^4.17.21",
     "lucide-react": "^0.475.0",
@@ -121,9 +121,9 @@
     "sonner": "^2.0.1",
     "tailwind-merge": "^3.0.2",
     "three": "^0.181.2",
-    "uuid": "^10.0.0",
+    "uuid": "^14.0.3",
     "vaul": "^1.1.2",
-    "vite": "^6.0.0",
+    "vite": "^8.4.6",
     "web-vitals": "^5.1.0",
     "xlsx": "^0.18.0",
     "zod": "^3.24.1",
@@ -152,6 +152,6 @@
     "tsx": "^4.19.0",
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.0.1",
-    "vitest": "^2.1.0"
+    "vitest": "^5.1.2"
   }
 }
